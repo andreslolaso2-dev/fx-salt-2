@@ -1,0 +1,30 @@
+name: Build FX SALT 2
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Subir el VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: FX-SALT-2-${{ runner.os }}-VST3
+          path: build/VozTotal_artefacts/Release/VST3
+          if-no-files-found: error
